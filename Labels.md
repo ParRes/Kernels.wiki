@@ -1,0 +1,1 @@
+A large list of colors in the format used by issue labels is here: http://www.w3schools.com/tags/ref_color_tryit.asp
