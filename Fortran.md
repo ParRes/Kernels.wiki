@@ -4,10 +4,10 @@
 
 In `common/make.defs`, use the following to get the right language support.  In particular, one must explicitly preprocess Stencil.
 
-Compiler|What to use in `common/make.defs`
+Compiler|`FC=`|`OPENMPFLAG=`
 ---|---
-Intel|`FC=ifort -std08 -fpp`
-GCC|`FC=gfortran-5 -std=f2008 -cpp`
+Intel|`ifort -std08 -fpp`|`-qopenmp`
+GCC|`gfortran-5 -std=f2008 -cpp`|`-fopenmp`
 
 ##  Debugging
 
