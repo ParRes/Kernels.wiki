@@ -13,4 +13,8 @@ Whenever we get around to supporting Fortran coarrays, https://gcc.gnu.org/wiki/
 
 ##  Debugging
 
-When developing, it is useful to build with the Intel Fortran compiler using `FLAGS="-O0 -g3 -warn all -traceback -check bounds"` where `FLAGS` is `PRK_FLAGS` when building in the top directory and `DEFAULT_OPT_FLAGS` in a specific subdirectory.
+When developing, it is useful to build with the Intel Fortran compiler using
+```
+FLAGS="-O0 -g3 -warn all -traceback -check bounds"
+```
+where `FLAGS` is `PRK_FLAGS` when building in the top directory and `DEFAULT_OPT_FLAGS` in a specific subdirectory.
