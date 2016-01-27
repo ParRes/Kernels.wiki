@@ -4,7 +4,7 @@
 
 In `common/make.defs`, use the following to get the right language support.  In particular, one must explicitly preprocess Stencil.
 
-Compiler|Settings
+Compiler|What to use in `common/make.defs`
 ---|---
 Intel|`FC=ifort -std08 -fpp`
 GCC|`FC=gfortran-5 -std=f2008 -cpp`
