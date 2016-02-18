@@ -1,3 +1,21 @@
+# Style
+
+Fortran implementations of the PRK should be written in ISO Fortran 2008, without reliance upon compiler extensions, with two exceptions:
+ * Preprocessing can be used, because the portable fallback is to use the C preprocessor if the Fortran compiler cannot handle this.
+ * OpenMP is not part of ISO Fortran, but Fortran OpenMP compilers have well-defined behavior, so long as one only uses Fortran features that are defined to be supported in OpenMP.
+
+## OpenMP
+
+One importance note on the second point is that `DO CONCURRENT` is part of Fortran 2008 and its interaction with OpenMP is not defined.  Thus, one should not use `DO CONCURRENT` with OpenMP.  OpenMP supports simple `DO` loops and `WORKSHARE` for implicit loops (i.e. array notation), which should be used instead.
+
+## Fortran 2015
+
+Support for Fortran 2015 coarray features are not yet widely available and may not be used.
+
+## Documents
+
+The [GCC Wiki](https://gcc.gnu.org/wiki/GFortranStandards) has an excellent collection of links to standards documents.
+
 # Compiler Options
 
 ## Syntax and Standards
