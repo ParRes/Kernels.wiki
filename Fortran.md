@@ -36,3 +36,12 @@ When developing, it is useful to build with the Intel Fortran compiler using
 FLAGS="-O0 -g3 -warn all -traceback -check bounds"
 ```
 where `FLAGS` is `PRK_FLAGS` when building in the top directory and `DEFAULT_OPT_FLAGS` in a specific subdirectory.
+
+## Coarray images
+
+Intel compiler:
+```
+export FOR_COARRAY_NUM_IMAGES=32
+```
+[Documentation](https://software.intel.com/en-us/node/532830)
+
