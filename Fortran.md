@@ -67,4 +67,6 @@ CC=$MPI_DIR/bin/mpicc FC=$MPI_DIR/bin/mpifort cmake .. \
 make -j4 && \
 ctest && \
 make install
+# This is required because OpenCoarrays "caf" compiler wrapper does not capture absolute path.
+export CAFC=$MPI_DIR/bin/mpifort
 ```
