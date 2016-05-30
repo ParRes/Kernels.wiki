@@ -9,6 +9,8 @@ Fortran implementations of the PRK should be written in ISO Fortran 2008, withou
 
 One importance note on the second point is that `DO CONCURRENT` is part of Fortran 2008 and its interaction with OpenMP is not defined.  Thus, one should not use `DO CONCURRENT` with OpenMP.  OpenMP supports simple `DO` loops and `WORKSHARE` for implicit loops (i.e. array notation), which should be used instead.
 
+Side note: Intel Fortran maps `DO CONCURRENT` to something along the lines of `omp parallel do simd`.  It is likely that other compilers will do this.
+
 ## Fortran 2015
 
 Support for Fortran 2015 coarray features are not yet widely available and may not be used.
@@ -33,7 +35,7 @@ Whenever we get around to supporting Fortran coarrays, https://gcc.gnu.org/wiki/
 ##  Debugging
 
 When developing, it is useful to build with the Intel Fortran compiler using
-```
+```sh
 FLAGS="-O0 -g3 -warn all -traceback -check bounds"
 ```
 where `FLAGS` is `PRK_FLAGS` when building in the top directory and `DEFAULT_OPT_FLAGS` in a specific subdirectory.
@@ -41,8 +43,28 @@ where `FLAGS` is `PRK_FLAGS` when building in the top directory and `DEFAULT_OPT
 ## Coarray images
 
 Intel compiler:
-```
+```sh
 export FOR_COARRAY_NUM_IMAGES=32
 ```
 [Documentation](https://software.intel.com/en-us/node/532830)
 
+# Using OpenCoarrays
+
+This is work-in-progress
+
+## Installing
+
+```sh
+# MPICH_* override because MPICH was built against GCC-5
+export MPICH_CC=gcc-6
+export MPICH_FC=gfortran-6
+export MPI_DIR=/opt/mpich/dev/gcc/default # Jeff's Mac
+git clone https://github.com/sourceryinstitute/opencoarrays.git && cd opencoarrays && \
+mkdir build && cd build && \
+CC=$MPI_DIR/bin/mpicc FC=$MPI_DIR/bin/mpifort cmake .. \
+-DCMAKE_INSTALL_PREFIX=/opt/opencoarrays/mpich-dev-gcc-6 \
+-DMPI_C_COMPILER=$MPI_DIR/bin/mpicc -DMPI_Fortran_COMPILER=$MPI_DIR/bin/mpifort && \
+make -j4 && \
+ctest && \
+make install
+```
