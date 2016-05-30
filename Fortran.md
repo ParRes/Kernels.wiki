@@ -1,7 +1,8 @@
 # Style
 
-Fortran implementations of the PRK should be written in ISO Fortran 2008, without reliance upon compiler extensions, with two exceptions:
+Fortran implementations of the PRK should be written in ISO Fortran 2008, without reliance upon compiler extensions, with a few exceptions:
  * Preprocessing can be used, because the portable fallback is to use the C preprocessor if the Fortran compiler cannot handle this.
+ * Directives can be used, because they are in comments and should have no effect if not supported.
  * OpenMP is not part of ISO Fortran, but Fortran OpenMP compilers have well-defined behavior, so long as one only uses Fortran features that are defined to be supported in OpenMP.
 
 ## OpenMP
