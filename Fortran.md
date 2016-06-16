@@ -29,8 +29,7 @@ Compiler|`FC`|`OPENMPFLAG`
 ---|---|---
 Intel|`ifort -std08 -fpp`|`-qopenmp`
 GCC|`gfortran-5 -std=f2008 -cpp`|`-fopenmp`
-
-Whenever we get around to supporting Fortran coarrays, https://gcc.gnu.org/wiki/Coarray will be useful.
+Cray|`ftn -e F -h caf`|`-h omp`
 
 ##  Debugging
 
@@ -50,7 +49,9 @@ export FOR_COARRAY_NUM_IMAGES=32
 
 # Using OpenCoarrays
 
-This is work-in-progress
+This is working now.  See our Travis scripts for details.
+
+https://gcc.gnu.org/wiki/Coarray may be useful.
 
 ## Installing
 
@@ -69,4 +70,57 @@ ctest && \
 make install
 # This is required because OpenCoarrays "caf" compiler wrapper does not capture absolute path.
 export CAFC=$MPI_DIR/bin/mpifort
+```
+
+# Cray Fortran
+
+You need to set `XT_SYMMETRIC_HEAP_SIZE` to something much larger than the default to run nontrivial problems across more than one node (with one node, this setting does not matter).  This is no different from SHMEM or UPC programs on Cray systems.
+
+Below is a series of examples, the last of which segfaults because of inadequate symmetric heap space for the Cray PGAS runtime.
+
+Requesting too much symmetric heap space is also a problem, because this space is allocated during job launch.  Make sure that the symmetric heap space times the number of processing elements is less than the total memory available, and probably less than 50% of the total available.
+
+```
+jhammond@nid00292:~/PRK/git> OMP_NUM_THREADS=1 XT_SYMMETRIC_HEAP_SIZE=1G srun -N 2 -n 48 -c 1 ./FORTRAN/Transpose/transpose-coarray 10 12000 32
+Parallel Research Kernels version     2.16
+Fortran coarray Matrix transpose: B = A^T
+Number of images     =       48
+Matrix order         =    12000
+Tile size            =       32
+Number of iterations =       10
+Solution validates
+Rate (MB/s):  8392.037250   Avg time (s):   0.274546
+jhammond@nid00292:~/PRK/git> OMP_NUM_THREADS=1 XT_SYMMETRIC_HEAP_SIZE=500M srun -N 2 -n 48 -c 1 ./FORTRAN/Transpose/transpose-coarray 10 12000 32
+Parallel Research Kernels version     2.16
+Fortran coarray Matrix transpose: B = A^T
+Number of images     =       48
+Matrix order         =    12000
+Tile size            =       32
+Number of iterations =       10
+Solution validates
+Rate (MB/s):  8865.425479   Avg time (s):   0.259886
+jhammond@nid00292:~/PRK/git> OMP_NUM_THREADS=1 XT_SYMMETRIC_HEAP_SIZE=200M srun -N 2 -n 48 -c 1 ./FORTRAN/Transpose/transpose-coarray 10 12000 32
+Parallel Research Kernels version     2.16
+Fortran coarray Matrix transpose: B = A^T
+Number of images     =       48
+Matrix order         =    12000
+Tile size            =       32
+Number of iterations =       10
+Solution validates
+Rate (MB/s):  8801.282141   Avg time (s):   0.261780
+jhammond@nid00292:~/PRK/git> OMP_NUM_THREADS=1 XT_SYMMETRIC_HEAP_SIZE=50M srun -N 2 -n 48 -c 1 ./FORTRAN/Transpose/transpose-coarray 10 12000 32
+Parallel Research Kernels version     2.16
+Fortran coarray Matrix transpose: B = A^T
+Number of images     =       48
+Matrix order         =    12000
+Tile size            =       32
+Number of iterations =       10
+Solution validates
+Rate (MB/s):  8431.348271   Avg time (s):   0.273266
+jhammond@nid00292:~/PRK/git> OMP_NUM_THREADS=1 XT_SYMMETRIC_HEAP_SIZE=5M srun -N 2 -n 48 -c 1 ./FORTRAN/Transpose/transpose-coarray 10 12000 32
+srun: error: nid00293: tasks 24-47: Segmentation fault
+srun: Terminating job step 568052.39
+slurmstepd: *** STEP 568052.39 ON nid00292 CANCELLED AT 2016-06-16T16:21:01 ***
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: nid00292: tasks 0-23: Segmentation fault
 ```
