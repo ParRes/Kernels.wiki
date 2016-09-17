@@ -7,7 +7,7 @@ Fortran implementations of the PRK should be written in ISO Fortran 2008, withou
 
 ## OpenMP
 
-One importance note on the second point is that `DO CONCURRENT` is part of Fortran 2008 and its interaction with OpenMP is not defined.  Thus, one should not use `DO CONCURRENT` with OpenMP.  OpenMP supports simple `DO` loops and `WORKSHARE` for implicit loops (i.e. array notation), which should be used instead.
+One importance note on the prior point is that `DO CONCURRENT` is part of Fortran 2008 and its interaction with OpenMP is not defined.  Thus, one should not use `DO CONCURRENT` with OpenMP.  OpenMP supports simple `DO` loops and `WORKSHARE` for implicit loops (i.e. array notation), which should be used instead.
 
 Side note: Intel Fortran maps `DO CONCURRENT` to something along the lines of `omp parallel do simd`.  It is likely that other compilers will do this.
 
@@ -30,6 +30,27 @@ Compiler|`FC`|`OPENMPFLAG`
 Intel|`ifort -std08 -fpp`|`-qopenmp`
 GCC|`gfortran-5 -std=f2008 -cpp`|`-fopenmp`
 Cray|`ftn -e F -h caf`|`-h omp`
+IBM|`xlf2008_r` (see below)|`-qsmp=omp`
+
+### Special notes about the IBM compiler
+
+Disclaimer: The basis for these comments is the IBM Blue Gene/Q compiler (version 14), which does not support Fortran 2008 coarrays.
+
+The IBM compiler will not preprocess files with a lower-case "f" suffix.  Until we rename the files, you need to rename or symlink them yourself to `*.F90` instead of `*.f90`.
+
+The IBM compiler does not directly support the C preprocessor.  You need to substitute `-DFOO=BAR` for `-WF,-DFOO=BAR` manually.
+
+For example, the PRK build system will generate a build command like this:
+```sh
+bgxlf2008_r -O3 -DPRKVERSION="'2.16'" -DRADIUS=2 -DSTAR stencil.f90 -o stencil
+bgxlf2008_r -O3 -DPRKVERSION="'2.16'" -DRADIUS=2 -DSTAR -qsmp=omp stencil.f90 -o stencil-omp
+```
+
+You need to manually convert it to this:
+```sh
+$ bgxlf2008_r -O3  -WF,-DPRKVERSION="'2.16'" -WF,-DRADIUS=2 -qfree=f90 stencil.F90 -o stencil
+$ bgxlf2008_r -O3  -WF,-DPRKVERSION="'2.16'" -WF,-DRADIUS=2 -qfree=f90 -qsmp=omp stencil.F90 -o stencil-omp
+```
 
 ##  Debugging
 
