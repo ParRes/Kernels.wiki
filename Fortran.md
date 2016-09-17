@@ -48,8 +48,8 @@ bgxlf2008_r -O3 -DPRKVERSION="'2.16'" -DRADIUS=2 -DSTAR -qsmp=omp stencil.f90 -o
 
 You need to manually convert it to this:
 ```sh
-$ bgxlf2008_r -O3  -WF,-DPRKVERSION="'2.16'" -WF,-DRADIUS=2 -qfree=f90 stencil.F90 -o stencil
-$ bgxlf2008_r -O3  -WF,-DPRKVERSION="'2.16'" -WF,-DRADIUS=2 -qfree=f90 -qsmp=omp stencil.F90 -o stencil-omp
+bgxlf2008_r -O3  -WF,-DPRKVERSION="'2.16'" -WF,-DRADIUS=2 -qfree=f90 stencil.F90 -o stencil
+bgxlf2008_r -O3  -WF,-DPRKVERSION="'2.16'" -WF,-DRADIUS=2 -qfree=f90 -qsmp=omp stencil.F90 -o stencil-omp
 ```
 
 ##  Debugging
